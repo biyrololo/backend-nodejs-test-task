@@ -1,0 +1,29 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: user-api-postgres
+    environment:
+      POSTGRES_DB: userdb
+      POSTGRES_USER: useradmin
+      POSTGRES_PASSWORD: userpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+  app:
+    build: .
+    container_name: user-api-app
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://useradmin:userpass@postgres:5432/userdb?schema=public"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
